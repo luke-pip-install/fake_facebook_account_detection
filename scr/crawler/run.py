@@ -2,8 +2,8 @@ from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError, expect
 from typing import Dict, Optional, List
 
-GOOGLE_TRAVEL = "https://www.google.com/travel"
-SEARCHBOX_NAME = "Search for flights, hotels and more"
+GOOGLE_TRAVEL = "https://www.google.com/travel/search"
+SEARCHBOX_NAME = "Search for places, hotels and more"
 HOTEL_LINKS_SELECTOR = "a.PVOOXe"
 
 import random
@@ -165,36 +165,77 @@ def scroll_until_end(
             return
 
 def expand_all_read_more(page) -> int:
-    """Click all exact 'Read more' buttons."""
+    """Click all visible 'Read more' buttons in the review pane."""
     buttons = page.get_by_role("button").filter(has_text="Read more")
     count = buttons.count()
     print(f"🔍 Found {count} 'Read more' buttons")
-    
+
     expanded = 0
     for i in range(count):
         try:
             buttons.nth(i).scroll_into_view_if_needed()
-            buttons.nth(i).click(timeout=5000)
-            page.wait_for_timeout(1500)
+            buttons.nth(i).click(timeout=4000)
+            page.wait_for_timeout(800)
             expanded += 1
-        except PlaywrightTimeoutError:
-            return False
+        except Exception:
+            continue
     return expanded
 
+
 def collect_reviews(page) -> List[str]:
-    """Expand all, then collect .K7oBsc reviews."""
-    # Step 1: Expand
+    """Expand the reviews and keep collecting from the scrollable review pane until it stops loading new items."""
+    review_container = page.locator('div[jsname="Pa5DKe"]').first
+    review_container.wait_for(state="visible", timeout=20_000)
+    print("✅ Review container found") ####
+
     expand_all_read_more(page)
-    
-    # Step 2: Collect
-    review_elements = page.locator('.STQFb.eoY5cb .K7oBsc')
-    # containers = page.locator('.jftiEf, .WIwmTb, [data-review-id]')
-    reviews = []
-    for i in range(review_elements.count()):
-        text = review_elements.nth(i).inner_text().strip()
-        if text:
-            reviews.append(text)
-    
+
+    reviews: List[str] = []
+    same_count_rounds = 0
+    max_rounds_without_growth = 6
+    scroll_iteration = 0 ###
+
+    while same_count_rounds < max_rounds_without_growth:
+        scroll_iteration += 1 ###
+        print(f"\n📜 Scroll iteration {scroll_iteration}:")###
+        
+        review_container.evaluate("(el) => { el.scrollTop = el.scrollHeight; }")
+        page.wait_for_timeout(2000)
+
+        # Read the full HTML of the container and extract review-like text blocks.
+        html = review_container.inner_html()
+        print(f"  Container HTML length: {len(html)}")
+
+        # Very simple extraction from the rendered HTML.
+        # This is intentionally broad so we can see what Google is actually rendering.
+        import re
+
+        snippets = re.findall(r">([^<>]{10,})<", html)
+        cleaned = []
+        for s in snippets:
+            text = re.sub(r"\s+", " ", s).strip()
+            if 20 <= len(text) <= 1000 and text.lower() not in {"read more", "more", "less"}:
+                cleaned.append(text)
+
+        unique_snippets = []
+        for s in cleaned:
+            if s not in unique_snippets:
+                unique_snippets.append(s)
+
+        print(f"  Extracted {len(unique_snippets)} candidate snippets from container HTML")
+        for j, snippet in enumerate(unique_snippets[:8], 1):
+            preview = snippet.replace("\n", " ")[:140]
+            print(f"    [{j}] {preview}...")
+
+        new_reviews = [s for s in unique_snippets if s not in reviews]
+        print(f"  New reviews found: {len(new_reviews)}")
+
+        if new_reviews:
+            reviews.extend(new_reviews)
+            same_count_rounds = 0
+        else:
+            same_count_rounds += 1
+
     return reviews
 def main():
     with sync_playwright() as p:

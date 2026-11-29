@@ -12,7 +12,7 @@ if str(ROOT) not in sys.path:
 
 import streamlit as st
 from playwright.sync_api import sync_playwright
-from crawler.run import (
+from scr.crawler.run import (
     GOOGLE_TRAVEL,
     SEARCHBOX_NAME,
     collect_hotel_urls_from_results,
