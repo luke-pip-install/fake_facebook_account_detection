@@ -1,0 +1,16 @@
+{
+    "seed_val": 17,
+    "device": "cuda:0",
+    "epochs": 5,
+    "batch_size": 6,
+    "seq_length": 512,
+    "lr": 2e-05,
+    "eps": 1e-08,
+    "pretrained_model": "bert-base-uncased",
+    "test_size": 0.15,
+    "random_state": 42,
+    "add_special_tokens": true,
+    "return_attention_mask": true,
+    "do_lower_case": false,
+    "return_tensors": "pt"
+}

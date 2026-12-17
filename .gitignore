@@ -3,6 +3,10 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+*.model
+*.pkl
+# *.sqlite
+
 #docker
 .dockerignore
 
@@ -141,6 +145,7 @@ celerybeat.pid
 .env
 .envrc
 .venv
+.venv312
 env/
 venv/
 ENV/

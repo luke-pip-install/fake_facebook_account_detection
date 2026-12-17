@@ -2,15 +2,31 @@ import os
 import re
 import spacy
 
+# ============================================================================
+# DIRECTORY PATHS AND FILE LOCATIONS
+# ============================================================================
 ROOTPATH = f"{os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))}/scr/"
 CONFIG_DIR_PATH = ROOTPATH + "config/"
 RAW_DATA_PATH = ROOTPATH + "data/raw/"
+
+# ============================================================================
+# PROCESSED DATA FILES (Cleaned and transformed datasets)
+# ============================================================================
 PROCESSED_DATA_PATH = ROOTPATH + "data/processed/"
+
+
 DEFAULT_DATA_PATH = ROOTPATH + "data/default/"
 
 
 RAW_DATA_FILE = RAW_DATA_PATH + "sentiment_training_hotel_reviews_dataset.csv"
+PROCESSED_REVIEWS_FILE = PROCESSED_DATA_PATH + "processed_reviews.csv"
 SPELLCACHE = PROCESSED_DATA_PATH + "spell_cache.sqlite"
+
+# ============================================================================
+# PICKLE FILES (Serialized Python objects for model persistence)
+# ============================================================================
+PICKLE_DIR = ROOTPATH + "data/pickles"
+BERT_MODEL_PICKLE = PICKLE_DIR + "/bert_sentiment_epoch_3.pkl"
 
 # ============================================================================
 # NLP PROCESSING CONFIGURATION
@@ -112,3 +128,4 @@ if __name__ == "__main__":
     print("ROOTPATH: ", ROOTPATH)
     print("CONFIG_DIR_PATH: ", CONFIG_DIR_PATH)
     print("RAW_DATA_FILE: ", RAW_DATA_FILE)
+    print("PROCESSED_REVIEWS_FILE: ", PROCESSED_REVIEWS_FILE)
