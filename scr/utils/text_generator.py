@@ -59,7 +59,7 @@ class TextGenerator:
         db = getattr(_tls, "db", None)
         if db is None:
             _tls.db = SqliteDict(
-                config.TOPICCACHE,
+                config.TOPIC_CACHE,
                 autocommit=True,
                 journal_mode="WAL",  # Write-Ahead Logging for better concurrency
                 timeout=15.0,        # 15-second timeout for operations
@@ -320,7 +320,7 @@ class TextGenerator:
         Load topic mappings from a file and add them to the database cache.
         """
         try:
-            with open("topic_list.txt", "r") as f:
+            with open(config.TOPIC_LIST, "r") as f:
                 lines = f.readlines()
         except FileNotFoundError:
             print("Warning: topic_list.txt not found. Skipping topic database initialization.")
@@ -418,11 +418,11 @@ if __name__ == "__main__":
         print(f"  {tokens} -> {topic}")
 
     # Demonstrate database loading (if file exists)
-    #print("\n=== Database Loading Demo ===")
-    #try:
-    #    text_gen.add_topics_to_db()
-    #except Exception as e:
-    #    print(f"Note: Could not load topic database: {e}")
+    print("\n=== Database Loading Demo ===")
+    try:
+       text_gen.add_topics_to_db()
+    except Exception as e:
+       print(f"Note: Could not load topic database: {e}")
 
     print("\n=== Demo Complete ===")
 

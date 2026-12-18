@@ -441,6 +441,90 @@ def cleanse_doc(texts: Sequence[str]) -> List[str]:
     print(f"Done processing {total} documents")
     return cleansed_docs
 
+def normalize_and_cleanse(texts: Sequence[str]) -> List[str]:
+    """
+    Apply both normalization and cleansing to multiple texts.
+
+    Args:
+        texts: Sequence of text strings to process
+        
+    Returns:
+        List of normalized and cleansed text strings
+    """
+    normalized_texts = [normalize_text(t) for t in texts]
+    return [cleanse_text(x) for x in normalized_texts]
+
+def normalize_and_remove_stopwords(texts: List[str], stopwords: Iterable[str] = config.stopwords) -> List[str]:
+    """
+    Normalize texts and remove stopwords with additional number filtering.
+    
+    This function applies text normalization followed by stopword removal
+    and includes additional processing to remove numbers and normalize whitespace.
+    
+    Args:
+        texts: List of texts to process
+        stopwords: Iterable of stopwords to remove
+        
+    Returns:
+        List of normalized texts with stopwords and numbers removed
+        
+    Processing Steps:
+        1. Apply normalize_text() to each text
+        2. Remove all digits from tokens
+        3. Normalize whitespace
+        4. Filter out stopwords and short tokens
+        5. Convert to lowercase
+    """
+    sw = set(stopwords)
+    out = []
+    for text in texts:
+        # Step 1: Apply standard normalization
+        normalized = normalize_text(text)
+        
+        # Step 2: Remove digits from all tokens
+        normalized = ' '.join([re.sub(r'\d+', '', s) for s in normalized.split() if s])
+        
+        # Step 3: Normalize whitespace (fix multiple spaces)
+        normalized = re.sub(r'\s+', ' ', normalized).strip()
+        
+        # Step 4: Tokenize and filter
+        tokens = normalized.split()
+        out.append(' '.join(t.lower() for t in tokens if t.lower() not in sw and len(t) > 2))
+    return out
+
+
+def de_phrase(texts: List[str], stopwords: Iterable[str] = config.stopwords) -> List[str]:
+    """
+    Convert bigram phrases back to individual words and remove stopwords.
+    
+    This function reverses the bigram formation process by converting
+    underscore-separated phrases back to individual words, then filters
+    out stopwords and short tokens.
+    
+    Args:
+        texts: List of texts containing underscore-separated phrases
+        stopwords: Iterable of stopwords to remove
+        
+    Returns:
+        List of texts with phrases converted to words and stopwords removed
+        
+    Example:
+        Input: ["good_food not_clean"]
+        Output: ["good food clean"]  # "not" removed as stopword
+    """
+    sw = set(stopwords)
+    out = []
+    for text in texts:
+        # Convert underscores to spaces to separate bigram components
+        tokens = text.replace('_', ' ').split()
+        # Filter out stopwords and short tokens
+        out.append(' '.join(t for t in tokens if t not in sw and len(t) > 2))
+    return out
+
+
+
+
+
 if __name__ == "__main__":
     samples = [
         ('The sheets were stained, the shower had no hot water, and the front desk never followed up.', 1),
