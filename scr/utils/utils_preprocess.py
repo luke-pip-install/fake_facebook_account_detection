@@ -313,6 +313,44 @@ def _split_sentence_clauses(sentence: Span) -> list[str]:
         segments.append(tail)
     return segments
 
+def sentencify(text: str) -> list[str]:
+    """
+    Split raw text into a list of sentence strings using spaCy.
+    
+    This function uses spaCy's sentence boundary detection to split text
+    into individual sentences while preserving original punctuation and
+    casing for downstream processing decisions.
+    
+    Args:
+        text: Raw text string to split into sentences
+        
+    Returns:
+        List of sentence strings (empty sentences filtered out)
+        
+    Note:
+        - Automatically adjusts spaCy's max_length if text exceeds current limit
+        - Uses only sentence segmentation component if available for performance
+        - Preserves original formatting for downstream normalization flexibility
+    """
+    if not text:
+        return []
+
+    nlp = config.nlp
+    
+    # Adjust max_length if text is too long for current setting
+    if len(text) + 1 > nlp.max_length:
+        nlp.max_length = len(text) + 1
+
+    # Use only sentence segmentation for better performance if available
+    if "senter" in nlp.pipe_names:
+        with nlp.select_pipes(enable=["senter"]):
+            doc = nlp(text)
+    else:
+        doc = nlp(text)
+
+    # Extract non-empty sentences
+    return [s.text.strip() for s in doc.sents if s.text.strip()]
+
 
 def sentencify_doc(
     texts: Collection[str] | str, *, split_clauses: bool = False
@@ -441,6 +479,23 @@ def cleanse_doc(texts: Sequence[str]) -> List[str]:
     print(f"Done processing {total} documents")
     return cleansed_docs
 
+def cleanse_text(text: str) -> str:
+    """
+    Cleanse text using spaCy NLP processing.
+    
+    This function processes text through spaCy's NLP pipeline and applies
+    the cleanse function to extract meaningful tokens and bigrams.
+    
+    Args:
+        text: Input text to cleanse
+        
+    Returns:
+        Cleansed text with lemmatized tokens and meaningful bigrams
+    """
+    if not text:
+        return ""
+    return cleanse(config.nlp(text))
+
 def normalize_and_cleanse(texts: Sequence[str]) -> List[str]:
     """
     Apply both normalization and cleansing to multiple texts.
@@ -453,6 +508,18 @@ def normalize_and_cleanse(texts: Sequence[str]) -> List[str]:
     """
     normalized_texts = [normalize_text(t) for t in texts]
     return [cleanse_text(x) for x in normalized_texts]
+
+def normalize_and_cleanse_single(text: str) -> str:
+    """
+    Apply both normalization and cleansing to a single text.
+
+    Args:
+        text: Text string to process
+        
+    Returns:
+        Normalized and cleansed text string
+    """
+    return cleanse_text(normalize_text(text))
 
 def normalize_and_remove_stopwords(texts: List[str], stopwords: Iterable[str] = config.stopwords) -> List[str]:
     """
@@ -522,6 +589,20 @@ def de_phrase(texts: List[str], stopwords: Iterable[str] = config.stopwords) -> 
     return out
 
 
+def de_phrase_single(text: str, stopwords: Iterable[str] = config.stopwords) -> str:
+    """
+    Convert bigram phrases back to individual words for a single text.
+    
+    Args:
+        text: Text containing underscore-separated phrases
+        stopwords: Iterable of stopwords to remove
+        
+    Returns:
+        Text with phrases converted to words and stopwords removed
+    """
+    sw = set(stopwords)
+    tokens = text.replace('_', ' ').split()
+    return ' '.join(t for t in tokens if t not in sw)
 
 
 
