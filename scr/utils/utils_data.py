@@ -81,20 +81,24 @@ def get_review_data():
     """
     Load and shuffle the processed hotel review dataset.
     
-    Loads the processed review data from CSV, properly parsing the Review_Sentences
-    column as a list, and returns a shuffled version for training/analysis.
+    Load the processed review CSV and parse its sentence or clause lists.
     
     Returns:
-        pandas.DataFrame: Shuffled dataset with properly parsed Review_Sentences column
+        pandas.DataFrame: Shuffled reviews with parsed sentence or clause lists
         
     Note:
-        - Uses ast.literal_eval to safely parse Review_Sentences from string to list
+        - Uses ast.literal_eval to parse Review_Sentences and Review_Clauses when present
         - Shuffles data with random_state=42 for reproducibility
         - Resets index after shuffling
     """
 
-    # Load CSV with proper parsing of Review_Sentences column
-    df = pd.read_csv(PROCESSED_REVIEWS_FILE, converters={'Review_Sentences': ast.literal_eval})
+    df = pd.read_csv(
+        PROCESSED_REVIEWS_FILE,
+        converters={
+            'Review_Sentences': ast.literal_eval,
+            'Review_Clauses': ast.literal_eval,
+        },
+    )
     
     # Shuffle the dataset for better training distribution
     df = df.sample(frac=1, random_state=42).reset_index(drop=True)

@@ -375,15 +375,26 @@ if __name__ == "__main__":
     text_gen = TextGenerator()
     print("TextGenerator initialized successfully\n")
 
-    # Sample cleansed sentences for topic extraction
     cleansed_sent_list = [
-        "room clean spacious bed comfortable",
-        "dirty restaurant parking lot noisy experience",
-        "friendly staff helpful carpet stay",
-        "stay hotel week organization annual conference",
-        "pool area beautiful clean water",
-        "breakfast buffet variety fresh food"
+        ("breakfast buffet offered fresh fruit and pastries"),
+        ('The sheets were stained, the shower had no hot water, and the front desk never followed up.'),
+        ("nice hotell expensived parking got good deals stay hotel anniversary, arrived late evening took advice previous reviews did valet parking, check quick easy"),
+        ('The room was clean and the bed was fine. Breakfast was basic, but it was okay for one night.'),
+        ("unique, great stay, wonderful time hotel monaco, location excellent short stroll main downtown shopping area"),
+        ('We two different rooms different rooms during our stay. The first room was in the North tower, which was quite inconvenient. You have to go through the conference area to get to the north elevators.'),
     ]
+
+
+
+    # Sample cleansed sentences for topic extraction
+    # cleansed_sent_list = [
+    #     "room clean spacious bed comfortable",
+    #     "dirty restaurant parking lot noisy experience",
+    #     "friendly staff helpful carpet stay",
+    #     "stay hotel week organization annual conference",
+    #     "pool area beautiful clean water",
+    #     "breakfast buffet variety fresh food"
+    # ]
 
     print("=== Topic Extraction from De-phrased Strings ===")
     print("Input sentences:")
@@ -392,30 +403,30 @@ if __name__ == "__main__":
     
     print("\nExtracting topics...")
     topics = text_gen.get_topics_from_depheased_string_list(cleansed_sent_list)
-    
+  
     print(f"\nExtracted Topics ({len(topics)} unique):")
     for i, topic in enumerate(topics, 1):
         print(f"  {i}. {topic}")
 
-    # Demonstrate individual token processing
-    print("\n=== Individual Token Processing ===")
-    test_tokens = [
-        "clean,room,spacious,bed",
-        "staff,friendly,helpful,service",
-        "pool,water,clean,swimming",
-        "breakfast,food,variety,buffet"
-    ]
+    # # Demonstrate individual token processing
+    # print("\n=== Individual Token Processing ===")
+    # test_tokens = [
+    #     "clean,room,spacious,bed",
+    #     "staff,friendly,helpful,service",
+    #     "pool,water,clean,swimming",
+    #     "breakfast,food,variety,buffet"
+    # ]
     
-    for tokens in test_tokens:
-        topic = text_gen.get_topics_from_tokens(tokens)
-        print(f"Tokens: {tokens} -> Topic: {topic}")
+    # for tokens in test_tokens:
+    #     topic = text_gen.get_topics_from_tokens(tokens)
+    #     print(f"Tokens: {tokens} -> Topic: {topic}")
 
-    # Demonstrate batch processing
-    print("\n=== Batch Token Processing ===")
-    batch_topics = text_gen.get_topics_from_token_list(test_tokens)
-    print("Batch results:")
-    for tokens, topic in zip(test_tokens, batch_topics):
-        print(f"  {tokens} -> {topic}")
+    # # Demonstrate batch processing
+    # print("\n=== Batch Token Processing ===")
+    # batch_topics = text_gen.get_topics_from_token_list(test_tokens)
+    # print("Batch results:")
+    # for tokens, topic in zip(test_tokens, batch_topics):
+    #     print(f"  {tokens} -> {topic}")
 
     # Demonstrate database loading (if file exists)
     print("\n=== Database Loading Demo ===")

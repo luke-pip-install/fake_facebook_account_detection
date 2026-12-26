@@ -197,7 +197,8 @@ def top_words_per_topic(model, feature_names, topn=10):
         })
     
     # Return as sorted DataFrame for consistent ordering
-    return pd.DataFrame(sorted(out))
+    # return pd.DataFrame(sorted(out))
+    return pd.DataFrame(out)
 
 def doc_top_topic(nmf, vect, docs, topic_map):
     """

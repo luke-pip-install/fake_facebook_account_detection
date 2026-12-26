@@ -16,19 +16,96 @@ MODEL_DIR = ROOTPATH + "models/"
 # ============================================================================
 PROCESSED_DATA_PATH = ROOTPATH + "data/processed/"
 
-
 DEFAULT_DATA_PATH = ROOTPATH + "data/default/"
-
 
 RAW_DATA_FILE = RAW_DATA_PATH + "sentiment_training_hotel_reviews_dataset.csv"
 PROCESSED_REVIEWS_FILE = PROCESSED_DATA_PATH + "processed_reviews.csv"
 SPELLCACHE = PROCESSED_DATA_PATH + "spell_cache.sqlite"
 
+# Aspect-specific analysis results
+ASPECT_REVIEWS_FILE = PROCESSED_DATA_PATH + "aspect_reviews.csv"
+
 # ============================================================================
 # PICKLE FILES (Serialized Python objects for model persistence)
 # ============================================================================
-PICKLE_DIR = ROOTPATH + "data/pickles"
+PICKLE_DIR = ROOTPATH + "models/pickles"
 BERT_MODEL_PICKLE = PICKLE_DIR + "/bert_sentiment_epoch_3.pkl"
+
+# Aspect mining sentence collections
+NORMALIZED_SENTENCES_PICKLE = PICKLE_DIR + "/normalized_sentences.pickle"
+CLEANSED_SENTENCES_PICKLE = PICKLE_DIR + "/cleansed_sentences.pickle"
+
+# Topic modeling files
+NEG_TOPIC_MODEL_PICKLE = PICKLE_DIR + "/ntopic_model.pickle"       # Negative sentiment topics
+POS_TOPIC_MODEL_PICKLE = PICKLE_DIR + "/ptopic_model.pickle"       # Positive sentiment topics
+ALL_TOPIC_MODEL_PICKLE = PICKLE_DIR + "/atopic_model.pickle"       # All sentiment topics
+
+# Topic mapping files (CSV format for human readability)
+NEG_TOPIC_MAP = PROCESSED_DATA_PATH + "/ntopic_map.csv"            # Negative topic mappings
+POS_TOPIC_MAP = PROCESSED_DATA_PATH + "/ptopic_map.csv"            # Positive topic mappings
+ALL_TOPIC_MAP = PROCESSED_DATA_PATH + "/atopic_map.csv"            # All topic mappings
+
+# ============================================================================
+# ASPECT ANALYSIS CONFIGURATION
+# ============================================================================
+
+ASPECT_MODEL = MODEL_DIR + "aspect_model.pickle"  # Trained Word2Vec model
+
+# Main aspect categories for hotel review analysis
+ASPECT_TERMS = ["Service", "Cleanliness & Maintenance", "Location", "Amenities", "Value", "Food"]
+
+# Comprehensive dictionary mapping aspect categories to relevant keywords
+# Used for automatic aspect detection and classification in hotel reviews
+ASPECT_DICT = {
+    'Amenities': [
+        'ac', 'amenity', 'amenitie', 'bath', 'bathtub', 'bed', 'chair', 'channel', 'charger',
+        'closet', 'curtain', 'elevator', 'fridge', 'gym', 'hanger', 'heating', 'occitaine',
+        'iron', 'jacuzzi', 'lamp', 'laundry', 'lift', 'linen', 'microwave', 'toiletries',
+        'minibar', 'parking', 'patio', 'phone', 'pillow', 'pool', 'power', 'refrigerator',
+        'robe', 'room', 'sauna', 'shampoo', 'shower', 'sink', 'soap', 'sofa', 'soundproof',
+        'spa', 'spacious', 'steam', 'storage', 'suite', 'table', 'television', 'thermostat', 'toiletry',
+        'towel', 'tv', 'wi', 'fi',
+    ],
+    'Cleanliness & Maintenance': [
+        'ant', 'bin', 'bleach', 'bug', 'clean', 'cleanliness', 'cockroach', 'deodorize', 'infestation',
+        'dirty', 'disinfect', 'dust', 'dusty', 'duvet', 'filthy', 'fragrant', 'grime',
+        'infect', 'hair', 'hygiene', 'insect', 'launder', 'laundry', 'mildew', 'mold', 'musty',
+        'odor', 'pillowcase', 'roach', 'sanitize', 'sanitary', 'sanitation', 'soiled', 'spotless', 'stain',
+        'sticky', 'tile', 'toilet', 'towel', 'trash', 'unclean', 'undust', 'vacuum', 'broken', 'crack', 'defect',
+        'deteriorate', 'disrepair', 'fault', 'faulty', 'fray', 'leak', 'maintenance', 'worn', 'rust', 'fix',
+        'garbage', 'clogged', 'leaky', 'leakage', 'leaking', 'stained'
+    ],
+    'Food': [
+        'bacon', 'bar', 'barista', 'beer', 'beverage', 'bland',
+        'breakfast', 'buffet', 'cappuccino', 'cereal', 'cocktail', 'coffee',
+        'croissant', 'delicious', 'dessert', 'dinner', 'dining', 'egg', 'flavor', 'eat', 'forage',
+        'food', 'fruit', 'juice', 'kitchen', 'kettle', 'latte', 'lunch', 'menu', 'meal', 'omelette',
+        'overcook', 'pizzas', 'portion', 'restaurant', 'salty', 'snack', 'sour', 'spicy', 'stale', 'sweet',
+        'taste', 'tasty', 'tea', 'toast', 'variety', 'vegan', 'vegetarian', 'waffle', 'water', 'yogurt',
+    ],
+    'Location': [
+        'accessible', 'airport', 'area', 'attraction', 'bar', 'bus', 'central', 'commute', 'convenient',
+        'district', 'downtown', 'harbor', 'highway', 'landmark', 'location', 'mall', 'market',
+        'metro', 'minute', 'mountain', 'neighborhood', 'nearby', 'nightlife', 'park', 'rail',
+        'shop', 'shuttle', 'station', 'suburb', 'subway', 'taxi', 'traffic', 'tram', 'train',
+        'unsafe', 'uptown', 'view', 'walk', 'walkability', 'walkable', 'waterfront',
+    ],
+    'Service': [
+        'accommodat', 'apology', 'assistance', 'attention', 'attentive', 'attitude', 'book',
+        'care', 'check', 'communicat', 'complain', 'concierge', 'courteous', 'courtesy', 'crew',
+        'delay', 'helper', 'helpful', 'hospitality', 'host', 'impolite', 'incompetent', 'inefficient',
+        'miscommunicat', 'mismanag', 'overbook', 'polite', 'porter', 'priority', 'professional', 'prompt',
+        'queue', 'reception', 'reservation', 'resolve', 'response', 'responsive', 'rude', 'service', 'smile',
+        'staff', 'supervisor', 'support', 'team', 'unprofessional', 'unresponsive', 'upgrade'
+    ],
+    'Value': [
+        'affordable', 'bargain', 'bill', 'budget', 'charge', 'city', 'cost', 'coupon', 'credit', 'deal',
+        'deposit', 'discount', 'expensive', 'fee', 'free', 'gratuity', 'loyalty', 'membership', 'nonrefundable',
+        'overcharge', 'overprice', 'price', 'promo', 'rate', 'reasonable', 'receipt', 'refund', 'rate',
+        'refundable', 'reward', 'steal', 'surcharge', 'tax', 'tip', 'tipp', 'value', 'voucher', 'worth'
+    ],
+}
+
 
 # ============================================================================
 # NLP PROCESSING CONFIGURATION
